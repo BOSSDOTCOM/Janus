@@ -1,2 +1,3 @@
 * text=auto eol=lf
 *.jn binary
+engine/v01/play.h -text
