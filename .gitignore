@@ -1,0 +1,17 @@
+# Only explicitly reviewed source paths are added to the public tree.
+.venv/
+.local/
+__pycache__/
+build/
+out/
+*.pyc
+*.exe
+*.pgn
+*.log
+*.env
+*.pem
+*.key
+.kaggle/
+.env*
+kaggle.json
+access_token

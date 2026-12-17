@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janus 0.1 · Research desk</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:2.5% 4%;background:#f4f4ee;color:#182e31;font:16px/1.52 system-ui;font-variant-numeric:tabular-nums}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #abbab7;padding:16px 0}.tag,small{font:700 12px/1.5 monospace;letter-spacing:1.5px;text-transform:uppercase;color:#326866}h1,h2,h3,p{margin:0 0 12px}h1{font:normal clamp(32px,5vw,60px)/1.13 Georgia;margin:29px 0 20px;letter-spacing:-1px}h2{font:normal 29px Georgia}button,select{cursor:pointer;font:inherit;color:inherit;background:white;border:1px solid #bccac5;padding:7px 12px;border-radius:7px;max-width:100%}nav{display:flex;gap:5px;flex-wrap:wrap;margin:18px 0}nav button[aria-selected=true],button:hover{background:#163638;color:white}article{padding:clamp(14px,2.2vw,27px);background:#fff;border:1px solid #d5deda;border-radius:12px;min-width:0}.box{display:grid;grid-template-columns:1.07fr 1fr;gap:16px;margin:16px 0}.hero{font:normal 52px Georgia;color:#006d60}.bar{display:flex;overflow:hidden;border-radius:5px;margin:12px 0;background:#e7efeb;height:17px}.bar i{display:block;background:#007765}.note{color:#566d6c;font-size:14px}b{color:#01574d}.alert{color:#963212}#board{display:grid;grid-template-columns:repeat(8,1fr);margin:14px auto;max-width:432px;container-type:inline-size}#board span{display:grid;place-items:center;aspect-ratio:1;font:10.1cqw/1 'Segoe UI Symbol',serif;color:#192c30}#board span.white{color:white;-webkit-text-stroke:1.3px #1a3435}input{accent-color:#007765;width:100%}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}table{font-size:14px;width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #e6ebe8}td:first-child,th:first-child{text-align:left}tr:hover{background:#eef8f4}.scroll{overflow:auto}.tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:14px 0}.tiles span{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;font-size:13px}footer{margin:24px 0;border-top:1px solid #ced9d4;padding-top:16px}a{color:#006754}code{overflow-wrap:anywhere}section{margin-top:18px}svg{width:100%;height:auto} @media(max-width:800px){.box{grid-template-columns:1fr}nav button{font-size:14px}header .tag{font-size:10px}}
+</style>
+<header><b>♞　JANUS　/　0.1</b><span class="tag">E12　·　14 Dec 2026　/　Offline</span></header>
+<h1>What does faster search buy?</h1>
+<nav id="nav"></nav><main id="main"></main>
+<footer class="note">Local measurements · Ryzen 5 7600X3D · One game at a time. <a href="Protocol.md">Registration</a> · <a href="ClockProtocol.md">Clock extension</a> · <a href="Results.md">Findings</a> · <a href="summary.json">Summary</a> · <a href="matches/">Game files</a> · <a href="probes.jsonl">Search records</a></footer>
+<script>
+const D=__RECORDS__, $=s=>document.getElementById(s),fix=(x,n=2)=>x==null?'—':x.toFixed(n),pct=x=>fix(100*x,1)+'%',sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>sum(a)/a.length
+const menu=(id,items,fn)=>'<select aria-label="'+id+'" id="'+id+'" onchange="'+fn+'">'+Object.entries(items).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>'
+const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const bar=(f,c='#007765')=>'<div class="bar"><i style="width:'+100*f+'%;background:'+c+'"></i></div>'
+const title={primary:'Vice 1.2 · depth 4',wall:'BBC · 400 + 4 ms',clock:'BBC · 1,000 + 10 ms',budget:'No scores · 12 ms',long:'No scores · 24 ms',other:'BBC · depth 4',slower:'Vice 1.2 · depth 5'}
+function matches(){
+ $('main').innerHTML=menu('series',title,'match()')+'<div id="match"></div>';match()
+}
+function match(){
+ let k=$('series').value,a=D.matches[k], [w,d,l]=a.wdl
+ $('match').innerHTML=`<section class="tag">${k=='primary'?'Preregistered primary · equal nominal depth':k=='wall'?'Additional registration · includes all clock failures':'Exploratory · separate population'}</section>
+ <div class="box"><article><h2>Janus score</h2><span class="hero">${pct(a.score)}</span> · ${a.n} opening pairs
+ <div class="bar">${[w,d,l].map((n,i)=>'<i style="background:'+['#007765','#c4cec9','#be5737'][i]+';width:'+50*n/a.n+'%"></i>').join('')}</div>
+ <p><b>${w} wins</b>　${d} draws　<span class="alert">${l} losses</span></p>
+ <p>95% pair bootstrap　${a.bootstrap.map(pct).join(' – ')}<br>Conservative bounds　${a.bounded.map(pct).join(' – ')}</p>
+ <p>Relative logistic Elo　${fix(a.elo,0)} <span class="note">[ ${a.boundedElo.map(x=>fix(x,0)).join(', ')} ]</span></p>
+ <p class="note">Local matchup only. Missing endpoints are unbounded. Equal depth allows different CPU costs. Both games of a pair stay together.</p>
+ ${k=='wall'?'<p class="alert">Forfeits included. '+JSON.stringify(a.faults)+'. This measures clock reliability as well as chess.</p>':''}
+ <h3>One square per opening</h3><div class="tiles">${a.pairs.map(([x,y],i)=>'<span title="Opening '+a.indices[i]+' · '+x+' and '+y+'" style="background:'+['#df8e76','#f1c7ac','#e1e8e4','#a1d8c9','#59bfa6'][2*(x+y)]+'">'+(x+y)+'</span>').join('')}</div><p class="note">Points out of two, in match order. Hover for the two scores. The center value includes split wins and two draws.</p></article>
+ <article><h2>Replay a game</h2>${menu('which',a.games.map(g=>['Loss','Draw','Win'][2*g.score]+' · opening '+g.index),'choose()')}<div id="board" role="img"></div><input id="ply" type="range" min="0" aria-label="Game ply" oninput="paint()">
+ <div class="tools"><button onclick="jump(-999)">Start</button><button onclick="jump(-1)">←</button><b id="san"></b><button onclick="jump(1)">→</button><button onclick="jump(999)">End</button></div>
+ <div id="detail" class="note"></div><small>First of each outcome in file order</small></article></div>`
+ choose()
+}
+const game=()=>D.matches[$('series').value].games[+$('which').value]
+function choose(){let g=game();$('ply').max=g.frames.length-1;$('ply').value=g.start;paint()}
+function jump(x){$('ply').value=+$('ply').value+x;paint()}
+function paint(){
+ let g=game(),[s,a,t]=g.frames[+$('ply').value]
+ $('board').innerHTML=[...s].map((c,i)=>'<span title="'+'abcdefgh'[i%8]+(8-(i>>3))+'" class="'+(c==c.toUpperCase()?'white':'')+'" style="background:'+((i+(i>>3))%2?'#79a397':'#eee6d5')+'">'+('♚♛♜♝♞♟'['kqrbnp'.indexOf(c.toLowerCase())]||'')+'</span>').join('')
+ $('board').ariaLabel='Position after '+a;$('san').textContent=a;$('detail').textContent=g.white+' as White · '+g.reason+' · '+t
+}
+const methods={On:'Default',Strict:'Strict',Off:'No scores',Small:'1,024 entries',Skip:'Skip',Material:'Material',Extra:'+1 ms',Twin:'Duplicate'}
+function search(){
+ $('main').innerHTML=menu('mode',{depth:'Fixed depth 5',node:'50,000 visits',time:'20 ms requested'},'cost()')+' <span id="pick"></span><section id="cost"></section>';cost()
+}
+function cost(){
+ let mode=$('mode').value,m=Object.keys(methods).filter(k=>D.probes[mode+k]),z=k=>D.probes[mode+k]
+ $('pick').innerHTML=menu('method',Object.fromEntries(m.map(k=>[k,methods[k]])),'root()')+' '+menu('root',Object.fromEntries(Array.from({length:22},(_,i)=>[170+i,'Root '+(170+i)])),'root()')
+ $('cost').innerHTML='<article><h2>Work and decisions</h2>'+table(['Method','ms','Last depth','Visits to decision','New moves / 44','Abandoned','Hits','Table bytes'],m.map(k=>{let a=z(k);return [methods[k],fix(a.wall),fix(a.depth),fix(a.completeNodes,0),a.changed,a.abandon==null?'—':pct(a.abandon),fix(a.hits,0),a.table??'—']}))+'<p class="note">22 positions × two ordinary runs. Changes versus default. Abandoned work and hits come from a separate instrumented run. Ordered by mechanism, no significance ranking.</p></article><div id="position"></div>';root()
+}
+function root(){
+ let k=$('method').value,i=+$('root').value,m=$('mode').value
+ let g=D.rows.filter(x=>x.stage==m&&x.method==k&&x.i==i),r=g[0],a=g.find(x=>x.rep==2),v=D.labels[i]
+ let bars=r.iters.map(x=>'<b>D'+x.d+' · '+x.pv[0]+'</b>　'+x.n.toLocaleString()+' visits / '+x.ms+' ms'+bar(x.n/r.iters.at(-1).n)).join('')
+ $('position').innerHTML=`<div class="box"><article><h2>Depth progression</h2>${bars}<p class="note">Cumulative work at each completed iteration. Internal milliseconds are rounded down.</p></article><article><h2>Root ${i} · ${methods[k]}</h2><span class="hero">${r.move}</span><p>${fix(r.wall)} ms · repeated move ${g[1].move}</p><p>Line　${r.iters.at(-1).pv.join(' ')}</p>${a?'Retained visits '+a.completed+' of '+a.total+bar(a.completed/a.total):''}<p>Independent suggestion　${v.reference[0]}</p>${table(['Candidate','Stockfish cp','Depth'],Object.values(v.choices).map(x=>x.slice(0,3)))}<p class="note">20,000 nodes per forced move. A fallible heuristic, with mates mapped near ±10,000.</p></article></div>`
+}
+function systems(){
+ let rows=D.schedules,summary=D.profile
+ $('main').innerHTML=`<div class="box"><article><h2>Abandoned search</h2>${[5,20,60].map(t=>['Skip','Sequential'].map(s=>{let a=rows.filter(r=>r.limit==t&&r.s==s),f=1-sum(a.map(x=>x.completed))/sum(a.map(x=>x.total));return s+' · '+t+' ms　'+pct(f)+bar(f,'#bb593d')}).join('')).join('')}<p class="note">Target depth 6, 22 roots. The previous decision survives an interrupted iteration.</p></article><article><h2>Deadline pressure</h2>${table(['Request','Idle max ms','Busy max ms'],[...new Set(D.pressure.map(x=>x[2]))].map(t=>[t,...[false,true].map(b=>fix(Math.max(...D.pressure.filter(z=>z[0]==b&&z[2]==t).map(x=>x[3]))))]))}<p class="note">The busy test deliberately competes on one CPU. Infinite measures readiness and stop. <a href="pressure.json">Raw</a></p></article></div><article><h2>Evaluator samples</h2>${table(['Control','Reads','Timed calls','Gross ns/call','Clock floor ns'],['Material','Positional'].map(k=>{let a=summary.filter(x=>x.e==k),s=t=>sum(a.map(x=>x[t]));return [k,s('evals'),s('ticks'),fix(s('sum')/s('ticks')),fix(s('floor')/s('ticks'))]}))}<p class="note">Sampled one call per 32. Clocks near the cost of the operation limit attribution. <a href="profile.jsonl">Measurements</a> · <a href="schedules.jsonl">Schedules</a></p></article>`
+}
+function cases(){
+ $('main').innerHTML='<article><h2>Diagnostic positions</h2>'+table(['Theme','5 ms','25 ms','100 ms','Exact or forced','Heuristic'],D.cases.map(x=>[x.name,...x.runs.map(y=>y.move),x.draw?'Draw':x.exact.join(' ')||'—',x.reference?.[0]||'—']))+'<p>Mate in one and sole legal replies are independent checks. Repetition reports a legal fallback. Other choices are examples, without an objective pass mark. <a href="cases.json">Case files</a></p></article>'
+}
+function engine(){
+ $('main').innerHTML='<article><h2>One engine, two uses</h2>'+table(['Layer','Provenance','Responsibility'],[['UCI','E12','Input, stop, immutable job and clock'],['Chess state','E6','Legal moves, copy and incremental key'],['Search','E7–9','Complete iterations, PVS and legal witness'],['Order','E8','Guarded captures and quiet history'],['Evidence','E9–11','Bounds, paths, clock and EP checks through D7'],['Evaluation','E6–7','Placement, turn, mobility and optional positional terms'],['Lab','E12','Paired games and independent rules']])+'<p>The playable default uses sequential deepening. Later iterations refuse numerical reuse above seven plies. Axiom generates offline tests. <a href="Architecture.md">Read the decision</a>.</p></article>'
+}
+let pages={'Match room':matches,'Search budgets':search,'Clocks & costs':systems,'Diagnostics':cases,'Architecture':engine}
+for(let [k,v] of Object.entries(pages)){let b=document.createElement('button');b.textContent=k;b.onclick=()=>{for(let x of $('nav').children)x.setAttribute('aria-selected',x===b);v()};$('nav').append(b)}
+$('nav').firstChild.click()
+</script></html>

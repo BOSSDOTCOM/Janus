@@ -1,0 +1,26 @@
+
+.strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:end}
+.trackpair{min-width:85px;background:#eef0e9;padding:3px 0;border-radius:2px;display:flex;flex-direction:column;gap:3px}
+.trackpair i{display:block;height:6px;background:var(--teal)}
+.trackpair i+ i{background:var(--blue)}
+.ispick td{background:#e6f0e9}
+.trace{display:flex;gap:.42rem;flex-wrap:wrap}
+.trace button{flex:1;border-radius:6px;white-space:nowrap}
+.trace button small{display:block;font-size:.73rem}
+.trace button.good{border-bottom:4px solid var(--teal)}
+.trace button.bad{border-bottom:4px solid var(--brick)}
+.trueGood{color:var(--teal)}
+.trueBad{color:var(--brick)}
+.bars2{margin:1rem 0}
+caption{text-align:left;font-size:.9rem}
+#work .advance{width:100%;height:.6rem;accent-color:var(--teal)}
+.barline span:first-child{font-size:.9rem}
+#work .lineup{flex-wrap:wrap}
+.above{border-top:1px solid var(--line);padding-top:1rem;margin-top:.9rem}
+p.hole{margin-top:.9rem}
+.foot{font-variant-numeric:tabular-nums;line-height:1.6}
+#work .micros{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+#work .micros button{padding:.35rem .77rem;flex:auto}
+#work .recs .segs{flex-wrap:wrap}
+#work .belt .stretch{min-width:min(14rem,100%)}
+.seal{color:var(--blue);font-weight:bold}
