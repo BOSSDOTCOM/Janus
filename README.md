@@ -23,6 +23,19 @@ For the conventional 0.1 player use `./build/janus-uci` without a model. For Win
 
 The portable C++ and Python implementations must agree on 480 evaluation positions. Run `python3 compute/check.py --cpu` for the Python reference, or `python3 compute/check.py` with PyTorch and CUDA for a GPU comparison. The GPU test checks exact scores. It makes no claim about playing strength or GPU throughput.
 
+### Kaggle
+
+The [public Kaggle GPU test](https://www.kaggle.com/code/bossdotcom/janus-chess-n64-gpu-check) runs independently of Actions. Its small launcher checks the SHA-256 of a pinned public checker before execution. The checker verifies every model and fixture digest before use. The job reads public files, compares CUDA and CPU scores and produces a single JSON result. Its first revision contains the same checker and inputs as this checkout.
+
+To compare the published result with your checkout using an authenticated Kaggle CLI, run these commands from the repository root. They do not start a GPU session.
+
+~~~sh
+kaggle kernels output bossdotcom/janus-chess-n64-gpu-check -p out/remote --file-pattern parity.json
+python3 compute/receipt.py out/remote/parity.json
+~~~
+
+The project maintainer can dispatch another bounded test with `kaggle kernels push -p compute/kaggle --accelerator NvidiaTeslaT4 -t 300`. Forks should first set their own account and unique slug in the metadata. Review the code and privacy setting before upload. The job is public. Keep access tokens outside this directory. Only explicit pushes to Kaggle consume GPU time.
+
 ## Source map
 
 | Path | Contents |

@@ -1,0 +1,15 @@
+{
+  "id": "bossdotcom/janus-chess-n64-gpu-check",
+  "title": "Janus Chess N64 GPU Check",
+  "code_file": "janus_check.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "enable_tpu": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
